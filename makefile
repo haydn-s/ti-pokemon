@@ -1,0 +1,56 @@
+# ti-pokemon
+#
+#   make test     host unit tests -- needs only clang, no CE toolchain
+#   make syntax   compile the calculator sources against stub headers
+#   make data     regenerate packed data from tools/data/
+#   make          data + the .8xp (needs the CE toolchain; see docs/SETUP.md)
+#   make clean
+
+CC_HOST    ?= clang
+HOST_FLAGS  = -std=c99 -Wall -Wextra -O1
+BUILD       = build
+
+CORE_SRC = src/core/rng.c src/core/typechart.c src/core/pokemon.c src/core/battle.c
+GAME_SRC = src/game/map.c src/game/overworld.c
+CE_SRC   = src/main.c src/plat/render.c src/plat/palette.c src/plat/input.c \
+           src/plat/assets.c $(GAME_SRC) $(CORE_SRC)
+
+.PHONY: all ce data test syntax clean check-toolchain
+
+all: data ce
+
+data:
+	@python3 tools/gen_data.py
+
+ce: check-toolchain data
+	@$(MAKE) --no-print-directory -f makefile.ce
+
+check-toolchain:
+	@command -v ez80-clang >/dev/null 2>&1 || { \
+	  printf 'error: CE toolchain not found (ez80-clang is not on PATH).\n'; \
+	  printf '       See docs/SETUP.md. "make test" and "make syntax" work without it.\n'; \
+	  exit 1; }
+
+test: data
+	@mkdir -p $(BUILD)
+	@$(CC_HOST) $(HOST_FLAGS) -Isrc/core -o $(BUILD)/test_core \
+	    tests/test_core.c $(CORE_SRC)
+	@$(CC_HOST) $(HOST_FLAGS) -Isrc/core -o $(BUILD)/test_data \
+	    tests/test_data.c $(CORE_SRC)
+	@$(CC_HOST) $(HOST_FLAGS) -Isrc/core -Isrc/game -o $(BUILD)/test_map \
+	    tests/test_map.c $(CORE_SRC) $(GAME_SRC)
+	@./$(BUILD)/test_core
+	@./$(BUILD)/test_data
+	@./$(BUILD)/test_map
+
+# Catches ordinary C mistakes in the calculator-only sources without the
+# toolchain installed. It does NOT validate the graphx/keypadc/fileioc APIs --
+# the stubs are our best understanding of them, so a real build is still the
+# authority on that.
+syntax: data
+	@$(CC_HOST) -std=c99 -Wall -Wextra -Wno-unused-parameter -fsyntax-only \
+	    -include tests/stubs/ce_compat.h -Itests/stubs -Isrc $(CE_SRC)
+	@echo "syntax OK (stub headers -- a real build still needs the toolchain)"
+
+clean:
+	rm -rf $(BUILD) src/gen bin obj
