@@ -191,9 +191,12 @@ void render_overworld(const Overworld *ow) {
     s_tilemap.tiles       = s_tiles;
     s_tilemap.tile_width  = TILE_SIZE;
     s_tilemap.tile_height = TILE_SIZE;
-    /* One extra row and column so a partially scrolled edge is still covered. */
-    s_tilemap.draw_width  = VIEW_TILES_W + 1;
-    s_tilemap.draw_height = VIEW_TILES_H + 1;
+    /* Clamped to what the map has left from the camera -- graphx reads
+     * draw_width * draw_height tiles with no bounds check of its own. */
+    uint8_t draw_w, draw_h;
+    ow_view_tiles(ow, &draw_w, &draw_h);
+    s_tilemap.draw_width  = draw_w;
+    s_tilemap.draw_height = draw_h;
     /* Both dimensions are 16, so the documented ambiguity about which of
      * type_width/type_height means which does not bite us here. */
     s_tilemap.type_width  = gfx_tile_16_pixel;
@@ -203,7 +206,9 @@ void render_overworld(const Overworld *ow) {
     s_tilemap.x_loc       = 0;
     s_tilemap.y_loc       = 0;
 
-    gfx_Tilemap(&s_tilemap, (uint24_t)ow->cam_x, (uint8_t)ow->cam_y);
+    /* Both offsets are uint24_t. Casting y to uint8_t here would silently wrap
+     * vertical scrolling on any map taller than 256 pixels (16 tiles). */
+    gfx_Tilemap(&s_tilemap, (uint24_t)ow->cam_x, (uint24_t)ow->cam_y);
 
     gfx_TransparentSprite(s_player[ow->dir],
                           ow_player_px(ow) - ow->cam_x,

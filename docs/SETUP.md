@@ -11,17 +11,23 @@ Latest is **v15.0** (2026-05-02). Your Mac is Apple silicon, so you want the
 ```bash
 curl -L -o ~/Downloads/CEdev-macOS-arm.dmg \
   https://github.com/CE-Programming/toolchain/releases/download/v15.0/CEdev-macOS-arm.dmg
-hdiutil attach ~/Downloads/CEdev-macOS-arm.dmg
-cp -R /Volumes/CEdev/CEdev ~/CEdev
-hdiutil detach /Volumes/CEdev
+hdiutil attach -nobrowse ~/Downloads/CEdev-macOS-arm.dmg
+cp -R "/Volumes/CE Programming Toolchain/CEdev" ~/CEdev
+hdiutil detach "/Volumes/CE Programming Toolchain"
 echo 'export PATH="$HOME/CEdev/bin:$PATH"' >> ~/.zshrc
 ```
+
+Note the volume mounts as `CE Programming Toolchain`, not `CEdev` — the space
+matters, hence the quotes.
 
 Then open a new shell and check:
 
 ```bash
-ez80-clang --version && convbin --version
+ez80-clang --version && cedev-config --version
 ```
+
+Installed here already: v15.0, `ez80-clang` reporting clang 19.1.0 targeting
+ez80. No Gatekeeper trouble — the binaries carry no quarantine attribute.
 
 Install path must contain **no spaces** — `~/CEdev` is the conventional choice.
 

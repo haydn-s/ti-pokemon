@@ -6,7 +6,7 @@
 const void *asset_open(const char *name, uint24_t *size_out) {
     if (size_out) *size_out = 0;
 
-    uint8_t h = ti_OpenVar(name, "r", TI_APPVAR_TYPE);
+    uint8_t h = ti_OpenVar(name, "r", OS_TYPE_APPVAR);
     if (h == 0) return NULL;
 
     uint16_t size = ti_GetSize(h);

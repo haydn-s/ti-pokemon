@@ -23,11 +23,12 @@ drives the design, and [docs/ROADMAP.md](docs/ROADMAP.md) for what's next.
 
 ## Current state
 
-**M0 complete and verified.** The engine core is written and tested; the
-overworld compiles but has not yet run on hardware.
+**M0 complete, M1 mostly there.** The engine core is verified, and the program
+builds for the calculator — but has not yet *run* on one.
 
 ```
-291 assertions passing across 3 host test suites
+294 assertions passing across 3 host test suites
+bin/POKEPLAT.8xp — 4,841 bytes (zx7, from 12,260 uncompressed)
 ```
 
 | Module | State |
@@ -36,12 +37,16 @@ overworld compiles but has not yet run on hardware.
 | Map format, collision, warps | done, tested |
 | Overworld movement, camera | done, tested |
 | Data pipeline (CSV/ASCII maps → appvars) | done, tested |
-| Renderer, input, appvar loading | written, **not yet built for the target** |
+| Renderer, input, appvar loading | **builds clean**, never executed |
 | Battle screen, menus, save | not started (M2/M3) |
 
-The renderer and input layer compile against stub headers (`make syntax`) but
-have never been through `ez80-clang`, so treat them as unproven until the
-toolchain is installed.
+The honest gap: nothing has run on hardware or in an emulator yet, so the
+renderer is compiled-and-plausible rather than proven. Running it needs either
+a USB transfer to the calculator or a ROM dump for CEmu — see
+[docs/SETUP.md](docs/SETUP.md).
+
+Measured against the real limits: code is 11% of the 64 KB program ceiling,
+globals are 6% of the 60,690-byte bss+heap window.
 
 ## Getting started
 
@@ -77,7 +82,7 @@ calculator only ever runs logic that already passed.
 ## Editing game data
 
 Data is authored as text and packed into fixed-stride binaries that the
-calculator reads **directly out of flash**, never copying into its 150 KB of
+calculator reads **directly out of flash**, never copying into its 61 KB of
 RAM.
 
 - `tools/data/species.csv` — base stats, types, growth curves

@@ -276,6 +276,51 @@ static void test_camera(void) {
     CHECK_EQ(b.cam_x, W * TILE_SIZE - SCREEN_W, "camera clamps at right edge");
     CHECK_EQ(b.cam_y, H * TILE_SIZE - SCREEN_H, "camera clamps at bottom edge");
 
+    /* The draw window must never reach past the end of the tile array, and
+     * must still cover the whole screen. Both halves matter: too large reads
+     * out of bounds, too small leaves a strip of stale pixels at the edge. */
+    int oob = 0, gap = 0;
+    for (int ty = 0; ty < H; ++ty)
+        for (int tx = 0; tx < W; ++tx) {
+            ow_init(&b, (int16_t)tx, (int16_t)ty);
+            map_open(&b.map, big, MAP_HEADER_SIZE + (uint32_t)W * H);
+            ow_update(&b, 0);
+
+            uint8_t dw, dh;
+            ow_view_tiles(&b, &dw, &dh);
+            int off_x = b.cam_x / TILE_SIZE, off_y = b.cam_y / TILE_SIZE;
+
+            if (off_x + dw > W || off_y + dh > H) ++oob;
+            /* Pixels covered from the camera's tile origin must reach the far
+             * edge of the screen. */
+            if (off_x * TILE_SIZE + dw * TILE_SIZE < b.cam_x + SCREEN_W) ++gap;
+            if (off_y * TILE_SIZE + dh * TILE_SIZE < b.cam_y + SCREEN_H) ++gap;
+        }
+    CHECK_EQ(oob, 0, "draw window never reads past the tile array");
+    CHECK_EQ(gap, 0, "draw window always covers the screen");
+
+    /* The same, on a map exactly as tall as the screen plus one tile -- the
+     * case that first exposed the overrun. */
+    {
+        const int w2 = 32, h2 = 16;      /* 512x256 px, screen is 320x240 */
+        uint8_t *m2 = calloc(1, MAP_HEADER_SIZE + (size_t)w2 * h2);
+        m2[0] = w2; m2[1] = h2;
+        Overworld c;
+        int bad2 = 0;
+        for (int ty = 0; ty < h2; ++ty)
+            for (int tx = 0; tx < w2; ++tx) {
+                ow_init(&c, (int16_t)tx, (int16_t)ty);
+                map_open(&c.map, m2, MAP_HEADER_SIZE + (uint32_t)w2 * h2);
+                ow_update(&c, 0);
+                uint8_t dw, dh;
+                ow_view_tiles(&c, &dw, &dh);
+                if (c.cam_x / TILE_SIZE + dw > w2) ++bad2;
+                if (c.cam_y / TILE_SIZE + dh > h2) ++bad2;
+            }
+        CHECK_EQ(bad2, 0, "no overrun on a 32x16 map");
+        free(m2);
+    }
+
     /* The camera must never let the tilemap read past the tile array. */
     int bad = 0;
     for (int ty = 0; ty < H; ++ty)

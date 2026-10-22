@@ -2,7 +2,7 @@
  *
  * The central memory trick of this project: an archived appvar is mapped into
  * the address space, so ti_GetDataPtr hands back a pointer we can read like a
- * normal array without ever copying it into our 150 KB of RAM. Everything
+ * normal array without ever copying it into our 61 KB of bss+heap. Everything
  * bulky -- species tables, maps, sprite packs -- is read in place this way.
  *
  * The returned pointer stays valid as long as nothing moves the variable, so

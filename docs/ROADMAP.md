@@ -13,11 +13,16 @@ after months of content work.
 - [x] Host unit tests pinning the above to known values
 
 ## M1 — Walk around
-- [ ] Tilemap renderer + scrolling camera
-- [ ] Player movement, 4-way, grid-locked with smooth interpolation
-- [ ] Collision from map attribute layer
-- [ ] Warps between maps
-- [ ] **Measure actual RAM/flash headroom in CEmu** ← de-risks everything
+- [x] Tilemap renderer + scrolling camera
+- [x] Player movement, 4-way, grid-locked with smooth interpolation
+- [x] Collision from map attribute layer
+- [x] **Measure actual RAM/flash headroom** — done from the linker map, and it
+      corrected a wrong assumption: bss+heap is a fixed 60,690-byte window,
+      not the ~150 KB first assumed. See ARCHITECTURE.md.
+- [x] Builds for the target: `bin/POKEPLAT.8xp`, 4,841 bytes
+- [ ] **Run it** — needs a ROM dump for CEmu, or a USB transfer to the CE
+- [ ] Warps actually move between maps (detected now, but not acted on)
+- [ ] Multiple maps loaded from appvars rather than one
 
 ## M2 — First battle
 - [ ] Battle screen layout + HP bars

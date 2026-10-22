@@ -41,7 +41,7 @@ void gfx_FillScreen(uint8_t index);
 void gfx_FillRectangle(int x, int y, int width, int height);
 void gfx_SetTextScale(uint8_t width_scale, uint8_t height_scale);
 void gfx_PrintStringXY(const char *string, int x, int y);
-void gfx_Tilemap(const gfx_tilemap_t *tilemap, uint24_t x_offset, uint8_t y_offset);
+void gfx_Tilemap(const gfx_tilemap_t *tilemap, uint24_t x_offset, uint24_t y_offset);
 void gfx_TransparentSprite(const gfx_sprite_t *sprite, int x, int y);
 
 #endif

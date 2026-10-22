@@ -4,7 +4,7 @@
 
 #include <stdint.h>
 
-#define TI_APPVAR_TYPE 21
+#define OS_TYPE_APPVAR 21
 
 uint8_t  ti_OpenVar(const char *name, const char *mode, uint8_t type);
 uint16_t ti_GetSize(uint8_t handle);

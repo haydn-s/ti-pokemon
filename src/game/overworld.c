@@ -97,6 +97,22 @@ void ow_update(Overworld *ow, uint8_t held) {
     camera_follow(ow);
 }
 
+void ow_view_tiles(const Overworld *ow, uint8_t *draw_w, uint8_t *draw_h) {
+    uint8_t tile_x = (uint8_t)(ow->cam_x / TILE_SIZE);
+    uint8_t tile_y = (uint8_t)(ow->cam_y / TILE_SIZE);
+
+    /* One extra row and column so a partially scrolled edge is still covered,
+     * but never more than the map has left from here. */
+    uint8_t avail_w = (uint8_t)(ow->map.width  - tile_x);
+    uint8_t avail_h = (uint8_t)(ow->map.height - tile_y);
+
+    uint8_t want_w = VIEW_TILES_W + 1;
+    uint8_t want_h = VIEW_TILES_H + 1;
+
+    *draw_w = want_w < avail_w ? want_w : avail_w;
+    *draw_h = want_h < avail_h ? want_h : avail_h;
+}
+
 bool ow_facing_warp(const Overworld *ow, Warp *out) {
     int dx = 0, dy = 0;
     switch (ow->dir) {

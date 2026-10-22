@@ -15,9 +15,14 @@ GAME_SRC = src/game/map.c src/game/overworld.c
 CE_SRC   = src/main.c src/plat/render.c src/plat/palette.c src/plat/input.c \
            src/plat/assets.c $(GAME_SRC) $(CORE_SRC)
 
-.PHONY: all ce data test syntax clean check-toolchain
+# On-calculator appvar names. Eight characters max, uppercase.
+APPVAR_MAP     = PKMTWIN
+APPVAR_SPECIES = PKMSPEC
+APPVAR_MOVES   = PKMMOVE
 
-all: data ce
+.PHONY: all ce data appvars test syntax clean check-toolchain
+
+all: data ce appvars
 
 data:
 	@python3 tools/gen_data.py
@@ -30,6 +35,20 @@ check-toolchain:
 	  printf 'error: CE toolchain not found (ez80-clang is not on PATH).\n'; \
 	  printf '       See docs/SETUP.md. "make test" and "make syntax" work without it.\n'; \
 	  exit 1; }
+
+# Packs the generated binaries into archived appvars for transfer. Archived is
+# the point: the program reads them in place from flash rather than spending
+# any of its 61 KB of bss+heap on them.
+appvars: check-toolchain data
+	@mkdir -p bin
+	@convbin -l 1 -j bin -k 8xv -r -n $(APPVAR_MAP) \
+	    -i build/data/map_twinleaf.bin -o bin/$(APPVAR_MAP).8xv
+	@convbin -l 1 -j bin -k 8xv -r -n $(APPVAR_SPECIES) \
+	    -i build/data/species.bin -o bin/$(APPVAR_SPECIES).8xv
+	@convbin -l 1 -j bin -k 8xv -r -n $(APPVAR_MOVES) \
+	    -i build/data/moves.bin -o bin/$(APPVAR_MOVES).8xv
+	@printf 'appvars:\n'
+	@ls -l bin/*.8xv | awk '{ printf "  %-28s %6s bytes\n", $$9, $$5 }'
 
 test: data
 	@mkdir -p $(BUILD)

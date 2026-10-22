@@ -49,4 +49,14 @@ void ow_update(Overworld *ow, uint8_t held);
 /* True when the tile the player faces holds a warp. */
 bool ow_facing_warp(const Overworld *ow, Warp *out);
 
+/* How many tile columns/rows the renderer should draw from the current camera.
+ *
+ * This is not simply "one more than fits on screen". graphx does no bounds
+ * checking: it reads draw_width * draw_height entries starting at the camera's
+ * tile offset, so asking for a row that the map does not have reads straight
+ * past the end of the tile array. The count is therefore clamped to what
+ * actually remains from the camera position, while still always covering the
+ * screen. Lives here, rather than in the renderer, so it can be tested. */
+void ow_view_tiles(const Overworld *ow, uint8_t *draw_w, uint8_t *draw_h);
+
 #endif

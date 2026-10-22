@@ -31,38 +31,47 @@ What gets reinterpreted instead of reproduced:
 
 ## Memory budget
 
-This is the constraint that drives everything, so here are the real numbers.
-
-The CE's address space:
+This is the constraint that drives everything, so here are the real numbers --
+measured from the linker map of an actual build, not estimated.
 
 ```
-0xD00000 ─ 0xD1A880   OS statics & system use      (~106 KB, not ours)
-0xD1A881 ─ 0xD3FFFF   userMem: code + data + heap  ( 150 KB, ALL we get)
-0xD40000 ─ 0xD65800   VRAM                         ( 153,600 bytes)
+0xD052C6 - 0xD13FD8   bss + heap      60,690 bytes  <- globals and malloc
+         - 0xD1A87E   stack                         <- grows down
+0xD1A87F              LOAD_ADDR                     <- program loads here
+0xD40000 - 0xD65800   VRAM           153,600 bytes
 ```
 
-Two useful consequences:
+Three consequences worth internalising:
 
-**1. Double buffering is free.** VRAM is 153,600 bytes and one 8bpp 320×240
-framebuffer is exactly 76,800 bytes. Two fit precisely, so `gfx_SetDrawBuffer()`
-/ `gfx_SwapDraw()` cost us *zero* user RAM. We render flicker-free without paying
-for it.
+**1. Globals and heap share a fixed 60,690-byte window.** Not 150 KB. The
+toolchain places bss and the heap in a single region *below* the program, and
+`BSSHEAP_HIGH - BSSHEAP_LOW` is a hard ceiling on everything statically
+allocated plus everything `malloc`ed. The stack grows down into the gap above
+it. This is the budget that actually binds, and it is the main reason PC boxes
+are paged from flash rather than held in memory.
 
-**2. We have ~150 KB for everything else**, and a single `.8xp` is copied into
-that space whole, which caps the executable near 64 KB. A Pokémon game's *data*
-is far bigger than 64 KB, which forces the central design decision:
+**2. A single `.8xp` is capped near 64 KB** by the variable format, regardless
+of how much user RAM is free, because the program is copied in whole.
+
+**3. Double buffering is free.** VRAM is 153,600 bytes and one 8bpp 320x240
+framebuffer is exactly 76,800, so two fit precisely.
+`gfx_SetDrawBuffer()` / `gfx_SwapDraw()` cost *zero* bss or heap. We render
+flicker-free without paying for it.
+
+A Pokemon game's data is far larger than the program ceiling, which forces the
+central design decision:
 
 > **All game data lives in archived appvars and is read directly out of flash,
 > never copied into RAM.**
 
-Archived appvars are memory-mapped — `ti_GetDataPtr()` on an archived variable
+Archived appvars are memory-mapped -- `ti_GetDataPtr()` on an archived variable
 returns a pointer straight into flash that we can read like any array. Species
 stats, movesets, learnsets, type chart, map data, text and sprites are all
 indexed in place. RAM then only holds live game state:
 
 | Item | Size |
 |---|---|
-| Party (6 × 64 B) | 384 B |
+| Party (6 x 64 B) | 384 B |
 | Battle state (2 active + volatile) | ~512 B |
 | Current map chunk + collision | ~4 KB |
 | Loaded sprite cache | ~16 KB |
@@ -70,9 +79,23 @@ indexed in place. RAM then only holds live game state:
 | Text + menu scratch | ~2 KB |
 | **Live state total** | **~24 KB** |
 
-That leaves comfortable headroom under 150 KB. The PC boxes (18 × 30 = 540
-Pokémon) are deliberately *not* in RAM — at 64 B each they'd be 34 KB — they
-live in a save appvar and are paged in a box at a time.
+That is about 40% of the 60,690-byte window, which is workable but not
+generous -- and it is why the 540-Pokemon PC storage (34 KB at 64 B each) is
+deliberately *not* resident. It lives in a save appvar and is paged in a box at
+a time.
+
+### Where the current build actually sits
+
+| | Bytes | Of budget |
+|---|---|---|
+| `.text` (code) | 7,347 | 11% of the 64 KB program cap |
+| `.bss` (globals) | 3,680 | 6% of the 60,690 B window |
+| Heap still free | ~57,000 | |
+| `.8xp` on disk | 4,841 | zx7, from 12,260 uncompressed |
+
+Nearly all of that bss is the procedurally generated tile and player sprites
+(14 sprites x 258 bytes). Those go away once real art arrives, because
+spritesheets get read from flash instead.
 
 ## Sprite budget
 
