@@ -40,10 +40,11 @@ bin/POKEPLAT.8xp — 4,841 bytes (zx7, from 12,260 uncompressed)
 | Renderer, input, appvar loading | **builds clean**, never executed |
 | Battle screen, menus, save | not started (M2/M3) |
 
-The honest gap: nothing has run on hardware or in an emulator yet, so the
-renderer is compiled-and-plausible rather than proven. Running it needs either
-a USB transfer to the calculator or a ROM dump for CEmu — see
-[docs/SETUP.md](docs/SETUP.md).
+The honest gap: nothing has run on hardware or in an emulator yet. The
+overworld *has* been rendered frame by frame through a host implementation of
+graphx (`make preview`), which proves the tile art, palette, camera and sprite
+placement — but not graphx itself. Running it needs either a USB transfer to
+the calculator or a ROM dump for CEmu; see [docs/SETUP.md](docs/SETUP.md).
 
 Measured against the real limits: code is 11% of the 64 KB program ceiling,
 globals are 6% of the 60,690-byte bss+heap window.
@@ -54,6 +55,13 @@ The test suite needs nothing but `clang`:
 
 ```bash
 make test
+```
+
+You can also render the overworld to images without a calculator or emulator
+in the loop — useful for checking tile art and camera behaviour:
+
+```bash
+make preview        # writes build/preview/contact.png
 ```
 
 Building the actual `.8xp` needs the CE toolchain — see

@@ -20,7 +20,10 @@ after months of content work.
       corrected a wrong assumption: bss+heap is a fixed 60,690-byte window,
       not the ~150 KB first assumed. See ARCHITECTURE.md.
 - [x] Builds for the target: `bin/POKEPLAT.8xp`, 4,841 bytes
-- [ ] **Run it** — needs a ROM dump for CEmu, or a USB transfer to the CE
+- [x] Host render preview (`make preview`) — frames verified by eye, which
+      caught trees rendering as separated lollipops (a solid border looked
+      walkable) and grass dither forming diagonal stripes across the screen
+- [ ] **Run it for real** — needs a ROM dump for CEmu, or a USB transfer
 - [ ] Warps actually move between maps (detected now, but not acted on)
 - [ ] Multiple maps loaded from appvars rather than one
 

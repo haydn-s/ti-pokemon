@@ -34,20 +34,37 @@ static void fill(gfx_sprite_t *s, uint8_t c) {
  * Simple, readable patterns: enough to tell the tiles apart on a 320x240
  * screen and to confirm the tilemap and camera are correct. */
 
+/* Scattered tufts rather than a formula. A linear expression like
+ * (x*5 + y*3) & 7 is cheap but every grass tile is identical, so the pattern
+ * lines up tile to tile and paints continuous diagonal stripes across the
+ * whole screen. Fixed irregular positions break that up. */
+static const uint8_t k_grass_tufts[][2] = {
+    {2, 3}, {9, 1}, {13, 6}, {5, 8}, {1, 11}, {11, 12}, {7, 14}, {14, 10},
+};
+
 static void build_grass(gfx_sprite_t *s) {
     fill(s, PAL_GRASS_LT);
-    for (int y = 0; y < TILE_SIZE; ++y)
-        for (int x = 0; x < TILE_SIZE; ++x)
-            if (((x * 5 + y * 3) & 7) == 0) px(s, x, y, PAL_GRASS_DK);
+    for (unsigned i = 0; i < sizeof k_grass_tufts / sizeof k_grass_tufts[0]; ++i) {
+        int tx = k_grass_tufts[i][0], ty = k_grass_tufts[i][1];
+        px(s, tx,     ty,     PAL_GRASS_DK);
+        px(s, tx - 1, ty + 1, PAL_GRASS_DK);
+        px(s, tx + 1, ty + 1, PAL_GRASS_DK);
+    }
 }
 
+/* Blades run the full tile height so vertically adjacent tiles join up
+ * instead of showing a band across every tile boundary. */
 static void build_tall_grass(gfx_sprite_t *s) {
     fill(s, PAL_GRASS_DK);
-    for (int x = 1; x < TILE_SIZE; x += 4)
-        for (int y = 4; y < TILE_SIZE; ++y) {
-            px(s, x, y, PAL_GRASS_TALL);
-            if (y > 8) px(s, x + 1, y, PAL_GRASS_TALL);
+    static const uint8_t blade_x[] = { 1, 4, 6, 9, 12, 14 };
+    for (unsigned i = 0; i < sizeof blade_x / sizeof blade_x[0]; ++i) {
+        int bx = blade_x[i];
+        int lean = (i & 1) ? 1 : -1;
+        for (int y = 0; y < TILE_SIZE; ++y) {
+            px(s, bx, y, PAL_GRASS_TALL);
+            if ((y & 3) == 0) px(s, bx + lean, y, PAL_GRASS_TALL);
         }
+    }
 }
 
 static void build_path(gfx_sprite_t *s) {
@@ -65,16 +82,24 @@ static void build_flowers(gfx_sprite_t *s) {
     px(s, 11, 12, PAL_FLOWER); px(s, 12, 11, PAL_FLOWER);
 }
 
+/* A full-tile canopy, not a lollipop.
+ *
+ * Drawing a round tree with a trunk leaves grass showing between neighbours,
+ * so a solid border of them reads as a row of separate bushes with walkable
+ * gaps -- which actively misrepresents the collision, since these tiles are
+ * solid. Filling the tile and adding dappled highlights means a run of them
+ * merges into one continuous treeline. */
 static void build_tree(gfx_sprite_t *s) {
-    fill(s, PAL_GRASS_LT);
-    for (int y = 11; y < TILE_SIZE; ++y) { px(s, 7, y, PAL_TRUNK); px(s, 8, y, PAL_TRUNK); }
-    /* Round canopy by distance from centre. */
-    for (int y = 0; y < 13; ++y)
-        for (int x = 0; x < TILE_SIZE; ++x) {
-            int dx = x - 8, dy = y - 6;
-            int d2 = dx * dx + dy * dy;
-            if (d2 <= 42) px(s, x, y, (dx + dy < -2) ? PAL_TREE_LT : PAL_TREE_DK);
-        }
+    fill(s, PAL_TREE_DK);
+    static const uint8_t clump[][2] = {
+        {3, 3}, {11, 4}, {6, 9}, {13, 11}, {1, 12},
+    };
+    for (unsigned i = 0; i < sizeof clump / sizeof clump[0]; ++i) {
+        int cx = clump[i][0], cy = clump[i][1];
+        for (int dy = -2; dy <= 2; ++dy)
+            for (int dx = -2; dx <= 2; ++dx)
+                if (dx * dx + dy * dy <= 5) px(s, cx + dx, cy + dy, PAL_TREE_LT);
+    }
 }
 
 static void build_wall(gfx_sprite_t *s) {

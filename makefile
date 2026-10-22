@@ -20,7 +20,10 @@ APPVAR_MAP     = PKMTWIN
 APPVAR_SPECIES = PKMSPEC
 APPVAR_MOVES   = PKMMOVE
 
-.PHONY: all ce data appvars test syntax clean check-toolchain
+PREVIEW_SRC = tests/render_preview.c tests/hostgfx/gfx_host.c \
+              src/plat/render.c src/plat/palette.c $(GAME_SRC)
+
+.PHONY: all ce data appvars test syntax preview clean check-toolchain
 
 all: data ce appvars
 
@@ -70,6 +73,19 @@ syntax: data
 	@$(CC_HOST) -std=c99 -Wall -Wextra -Wno-unused-parameter -fsyntax-only \
 	    -include tests/stubs/ce_compat.h -Itests/stubs -Isrc $(CE_SRC)
 	@echo "syntax OK (stub headers -- a real build still needs the toolchain)"
+
+# Renders real frames through src/plat/render.c against a host implementation
+# of graphx, so the overworld can be looked at without a calculator or an
+# emulator. It proves our tile art, palette, camera and sprite placement --
+# not graphx itself, which only running on-device can confirm.
+preview: data
+	@mkdir -p $(BUILD)/preview
+	@$(CC_HOST) -std=c99 -Wall -Wextra -O1 -include tests/stubs/ce_compat.h \
+	    -Itests/stubs -Itests -Isrc -Isrc/plat -Isrc/game -Isrc/core \
+	    -o $(BUILD)/render_preview $(PREVIEW_SRC) 2>&1 \
+	    | grep -v 'reducing alignment' || true
+	@./$(BUILD)/render_preview
+	@python3 tools/ppm_contact.py
 
 clean:
 	rm -rf $(BUILD) src/gen bin obj
