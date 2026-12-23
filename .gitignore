@@ -1,0 +1,10 @@
+# Build output
+build/
+bin/
+obj/
+
+# Generated sources (recreated by tools/gen_data.py)
+src/gen/
+
+# macOS
+.DS_Store

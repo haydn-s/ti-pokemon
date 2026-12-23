@@ -1,0 +1,24 @@
+# name: Twinleaf Town
+# tileset: town
+# Legend:  . grass   , tall grass   P path   ~ flowers
+#          # tree    H wall         D door   W water   S sign
+# Edit this like a drawing; gen_data.py packs it into the map appvar.
+# Warps are declared below the grid as: warp x y dest_map dest_x dest_y
+################################
+#..............................#
+#...HHHH..........HHHH.........#
+#...HDHH..........HDHH.........#
+#...PP................PP.......#
+#...PP.S..............PP.......#
+#...PPPPPPPPPPPPPPPPPPPP.......#
+#............PP.................
+#...~~.......PP.............,,,#
+#...~~.......PP.............,,,#
+#............PP.............,,,#
+#..WWWW......PP.................
+#..WWWW......PP................#
+#..WWWW......PP................#
+#............PP................#
+################################
+warp 5 3 1 10 10
+warp 19 3 2 10 10

@@ -1,0 +1,25 @@
+# Seed species set: Sinnoh starters plus the Route 201/202 encounter pool.
+# Base stats and types are the authoritative Gen IV values. catch_rate and
+# base_exp are seed values worth re-verifying as the dex is filled in.
+# growth: medium_fast | erratic | fluctuating | medium_slow | fast | slow
+# gender_ratio: chance female out of 255; 255 means genderless
+id,name,hp,atk,def,spa,spd,spe,type1,type2,catch_rate,base_exp,growth,gender_ratio,base_friendship
+387,TURTWIG,55,68,64,45,55,31,grass,grass,45,64,medium_slow,31,70
+388,GROTLE,75,89,85,55,65,36,grass,grass,45,141,medium_slow,31,70
+389,TORTERRA,95,109,105,75,85,56,grass,ground,45,208,medium_slow,31,70
+390,CHIMCHAR,44,58,44,58,44,61,fire,fire,45,65,medium_slow,31,70
+391,MONFERNO,64,78,52,78,52,81,fire,fighting,45,142,medium_slow,31,70
+392,INFERNAPE,76,104,71,104,71,108,fire,fighting,45,209,medium_slow,31,70
+393,PIPLUP,53,51,53,61,56,40,water,water,45,66,medium_slow,31,70
+394,PRINPLUP,64,66,68,81,76,50,water,water,45,143,medium_slow,31,70
+395,EMPOLEON,84,86,88,111,101,60,water,steel,45,210,medium_slow,31,70
+396,STARLY,40,55,30,30,30,60,normal,flying,255,54,medium_slow,127,70
+397,STARAVIA,55,75,50,40,40,80,normal,flying,120,119,medium_slow,127,70
+398,STARAPTOR,85,120,70,50,60,100,normal,flying,45,218,medium_slow,127,70
+399,BIDOOF,59,45,40,35,40,31,normal,normal,255,58,medium_fast,127,70
+400,BIBAREL,79,85,60,55,60,71,normal,water,127,116,medium_fast,127,70
+401,KRICKETOT,37,25,41,25,41,25,bug,bug,255,54,medium_fast,127,70
+402,KRICKETUNE,77,85,51,55,51,65,bug,bug,45,134,medium_fast,127,70
+403,SHINX,45,65,34,40,34,45,electric,electric,235,60,medium_slow,127,70
+404,LUXIO,60,85,49,60,49,60,electric,electric,120,117,medium_slow,127,70
+405,LUXRAY,80,120,79,95,79,70,electric,electric,45,194,medium_slow,127,70

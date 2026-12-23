@@ -1,0 +1,14 @@
+# Calculator target. Driven from the top-level makefile; `make ce` calls this.
+# The CE toolchain's own makefile does the heavy lifting and globs src/ for
+# sources, which is why the layout keeps everything under src/.
+
+NAME        = POKEPLAT
+DESCRIPTION = "Pokemon Platinum demake"
+COMPRESSED  = YES
+ARCHIVED    = NO
+
+# -Oz because the 65 KB program ceiling is the binding constraint, not speed.
+CFLAGS   = -Wall -Wextra -Oz
+CXXFLAGS = -Wall -Wextra -Oz
+
+include $(shell cedev-config --makefile)
